@@ -1,0 +1,22 @@
+{
+  "name": "wcrp-timer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "preview": "node tests/serve.mjs",
+    "test": "npm run test:unit && playwright test",
+    "test:unit": "node --test tests/parse.test.mjs tests/timer.test.mjs tests/url.test.mjs tests/sound.test.mjs",
+    "test:e2e": "playwright test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.1",
+    "eslint": "9.39.5",
+    "globals": "17.14.0"
+  }
+}

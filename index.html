@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#232C3D">
+  <title>Timer · WCRP Academy</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/timer.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<!-- Text comes from js/strings.js (data-t = text, data-t-label = aria-label); the English here is the fallback. -->
+<body data-state="idle" data-sound="off">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></g></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/><path d="M18 14.5V11a6 6 0 0 0-9.2-5.1M6.3 8.3A6 6 0 0 0 6 10.5v4L4 17h12.5"/><path d="M3 3l18 18"/></g></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4.5h4.5"/></g></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-compress" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></g></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9h4v12h-4zM5.5 3a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21h-4z"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M22.5 7.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.8 12 4.8 12 4.8s-6.9 0-8.6.5a2.7 2.7 0 0 0-1.9 1.9C1 8.9 1 12 1 12s0 3.1.5 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5a2.7 2.7 0 0 0 1.9-1.9c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8zM9.8 15.1V8.9l5.4 3.1z"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <!-- The logo is not a link: leaving the page mid-session would stop the sound -->
+      <span class="brand"><img class="brand__logo" src="img/academy-logo-light.png" alt="WCRP Academy" width="111" height="40"></span>
+      <div class="topbar__end">
+        <button type="button" class="pill" id="sound-pill">
+          <span class="pill__dot" aria-hidden="true"></span><span id="pill-text" data-t="pillOff">Sound not checked</span>
+        </button>
+        <button type="button" class="icon-btn" id="fs-btn" aria-label="Full screen" data-t-label="fullscreen" hidden>
+          <svg class="icon" aria-hidden="true" focusable="false"><use id="fs-icon" href="#i-expand"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1">
+    <div class="notices" id="notices"></div>
+
+    <!-- Full screen shows only this area: title, clock, progress and Start/Pause -->
+    <div class="stage" id="stage">
+      <!-- Shown only when the link sets a title; screen readers always get it -->
+      <h1 class="stage__title visually-hidden" id="title">Timer</h1>
+      <button type="button" class="sound-banner" id="sound-banner" hidden>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><span data-t="banner">Sound is off. Tap to turn it back on.</span>
+      </button>
+
+      <section class="card card--clock" id="clock-card" aria-labelledby="title">
+        <div class="clock-wrap" role="timer">
+          <button type="button" class="clock" id="clock" data-len="5">
+            <span id="clock-text">05:00</span><span class="visually-hidden">, </span><span class="visually-hidden" data-t="clockHint">Set the time</span>
+          </button>
+        </div>
+
+        <form class="edit" id="edit" hidden novalidate>
+          <label class="edit__label" for="edit-input" data-t="setTimeLabel">Set time</label>
+          <input class="edit__input" id="edit-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="edit-hint edit-error">
+          <p class="hint" id="edit-hint" data-t="setTimeHint">For example 10, 12:30 or 1h30m</p>
+          <p class="field-error" id="edit-error" hidden></p>
+          <div class="edit__row">
+            <button type="submit" class="btn btn--primary" data-t="set">Set</button>
+            <button type="button" class="btn btn--ghost" id="edit-cancel" data-t="cancel">Cancel</button>
+          </div>
+        </form>
+
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn--primary btn--start" id="primary-btn">
+          <svg class="icon" aria-hidden="true" focusable="false"><use id="primary-icon" href="#i-play"/></svg><span id="primary-text" data-t="start">Start</span>
+        </button>
+        <button type="button" class="round-btn btn--reset" id="reset-btn" aria-label="Reset the timer" data-t-label="resetLabel">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="adjust">
+        <div class="adjust__group" id="remove-row" role="group" aria-label="Remove time" data-t-label="removeGroup"></div>
+        <div class="adjust__group" id="add-row" role="group" aria-label="Add time" data-t-label="addGroup"></div>
+      </div>
+      <p class="visually-hidden" id="remove-hint"></p>
+      <div class="presets" id="presets" role="group" aria-label="Quick times" data-t-label="presetsGroup"></div>
+      <div class="share" id="share">
+        <button type="button" class="btn btn--link" id="copy-btn">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><span data-t="copyLink">Copy link</span>
+        </button>
+        <p class="hint" id="copy-status" role="status"></p>
+        <div class="link-box" id="link-box" hidden>
+          <label class="visually-hidden" for="link-out" data-t="linkLabel">Timer link</label>
+          <input class="link-out" id="link-out" type="text" readonly>
+        </div>
+      </div>
+    </div>
+
+    <p class="visually-hidden" id="live" aria-live="polite"></p>
+  </main>
+
+  <footer class="site-bottom">
+    <div class="site-bottom__inner">
+      <div class="site-bottom__brand">
+        <img class="site-bottom__logo" src="img/academy-logo-light.png" alt="WCRP Academy" width="133" height="48">
+        <p class="site-bottom__tagline">A hub for climate science training</p>
+      </div>
+      <ul class="social" role="list" aria-label="WCRP Academy on social media">
+        <li>
+          <a class="social__link" href="https://www.linkedin.com/company/wcrp-academy1/" target="_blank" rel="noopener" aria-label="WCRP Academy on LinkedIn (opens in a new tab)">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="social__link" href="https://www.facebook.com/profile.php?id=61568581633290" target="_blank" rel="noopener" aria-label="WCRP Academy on Facebook (opens in a new tab)">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-facebook"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="social__link" href="https://www.instagram.com/wcrpacademy/" target="_blank" rel="noopener" aria-label="WCRP Academy on Instagram (opens in a new tab)">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="social__link" href="https://www.youtube.com/@WCRPAcademy2021" target="_blank" rel="noopener" aria-label="WCRP Academy on YouTube (opens in a new tab)">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-youtube"/></svg>
+          </a>
+        </li>
+      </ul>
+      <p class="site-bottom__copy" id="footer-copy">© WCRP Academy. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Sound check: opens on every page load. Start stays blocked until sound is confirmed. -->
+  <dialog class="dialog dialog--check" id="sound-dialog" aria-labelledby="sd-title">
+    <h2 id="sd-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><span id="sd-title-text" data-t="checkTitle">Check your sound</span></h2>
+    <p class="sd-note" id="sd-note" hidden></p>
+    <p class="field-error" id="sd-msg" hidden></p>
+
+    <div class="sd-view" data-view="check">
+      <p data-t="checkBody">The timer plays a chime when time is almost up and when it ends. Browsers only allow sound after you tap, so let's test it now.</p>
+      <button type="button" class="btn btn--primary btn--wide" id="sd-play"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span data-t="playTest">Play test sound</span></button>
+    </div>
+
+    <div class="sd-view" data-view="quick" hidden>
+      <p data-t="quickBody">You already checked your sound in this tab. One tap turns it back on.</p>
+      <button type="button" class="btn btn--primary btn--wide" id="sd-quick"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><span data-t="quickBtn">Turn sound on</span></button>
+      <button type="button" class="btn btn--link" id="sd-full" data-t="fullCheck">Check my sound again</button>
+    </div>
+
+    <div class="sd-view" data-view="ask" hidden>
+      <p class="sd-question" data-t="heardQ">Did you hear the chime?</p>
+      <div class="sd-answers">
+        <button type="button" class="btn btn--primary" id="sd-yes" data-t="yes">Yes, I heard it</button>
+        <button type="button" class="btn btn--ghost" id="sd-no" data-t="no">No, I didn't</button>
+      </div>
+    </div>
+
+    <div class="sd-view" data-view="trouble" hidden>
+      <p class="sd-question" data-t="troubleTitle">Try these, then play the sound again:</p>
+      <ol class="steps">
+        <li data-t="trouble1"></li>
+        <li data-t="trouble2"></li>
+        <li data-t="trouble3"></li>
+        <li data-t="trouble4"></li>
+      </ol>
+      <button type="button" class="btn btn--primary btn--wide" id="sd-again"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span data-t="playAgain">Play test sound again</span></button>
+    </div>
+
+    <dl class="sd-status">
+      <div><dt data-t="listSound">Sound</dt><dd id="sd-sound">Off</dd></div>
+      <div><dt data-t="listWake">Screen stays awake</dt><dd id="sd-wake">While running</dd></div>
+    </dl>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" id="sd-later" data-t="notNow">Not now</button>
+    </div>
+  </dialog>
+</body>
+</html>

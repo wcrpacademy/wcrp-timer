@@ -1,0 +1,210 @@
+/* The timer: one centred column. The clock is the hero; everything else sits quietly underneath.
+   CSS keys off <body data-state="idle|running|paused|warn|over|done"> and data-sound="off|unlocked|confirmed". */
+
+/* ---------- Topbar: sound pill and full screen ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--tap); padding: 0 14px;
+  border: 2px solid rgb(241 241 241 / 0.55); border-radius: var(--radius-pill);
+  background: none; color: var(--white);
+  font: 700 0.875rem/1.2 var(--font); white-space: nowrap; cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.pill:hover { border-color: var(--green); background: rgb(133 232 133 / 0.12); }
+.pill__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 2px var(--white); }
+body[data-sound="unlocked"] .pill__dot { background: var(--pollen); }
+body[data-sound="confirmed"] .pill__dot { background: var(--green); }
+
+.icon-btn {
+  appearance: none; flex: none;
+  width: var(--tap); height: var(--tap); padding: 0;
+  display: grid; place-items: center;
+  border: 2px solid rgb(241 241 241 / 0.55); border-radius: 50%;
+  background: none; color: var(--white); cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--green); background: rgb(133 232 133 / 0.12); }
+.icon-btn .icon { width: 1.25rem; height: 1.25rem; }
+
+@media (max-width: 30rem) {
+  .topbar__inner { gap: 8px; }
+  .topbar__end { gap: 8px; }
+  .brand__logo { height: 32px; }
+  .pill { padding: 0 12px; font-size: 0.8125rem; }
+}
+
+/* ---------- Page: one centred column, the clock in the middle of the screen ---------- */
+.main {
+  max-width: 52rem;
+  display: flex; flex-direction: column; justify-content: center; gap: 24px;
+  padding-top: 24px; padding-bottom: 40px;
+}
+.stage { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.stage__title { text-align: center; font-size: 1.5rem; }
+.controls { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+/* ---------- Notices about the link ---------- */
+.notices { display: flex; flex-direction: column; gap: 8px; }
+.notices:empty { display: none; }
+.notice {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 6px 6px 14px;
+  background: var(--white); border: 1px solid var(--metal); border-left: 4px solid var(--blue);
+  border-radius: var(--radius-field);
+  font-size: 0.9375rem;
+}
+.notice > .icon { color: var(--blue); }
+.notice__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notice__close {
+  appearance: none; flex: none; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: none; color: var(--navy); cursor: pointer;
+}
+.notice__close:hover { background: var(--paper); }
+
+/* ---------- Sound banner (inside the full-screen area) ---------- */
+.sound-banner {
+  appearance: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: var(--tap); padding: 8px 16px;
+  border: 0; border-radius: var(--radius-field);
+  background: var(--error); color: var(--white);
+  font: 700 1rem/1.3 var(--font); text-align: left; cursor: pointer;
+}
+.sound-banner:hover { background: #A50D26; }
+
+/* ---------- Clock card ---------- */
+.card--clock {
+  container-type: inline-size;
+  gap: 14px;
+  padding: 24px 24px 20px;
+  transition: background-color 0.3s ease;
+}
+body[data-state="warn"] .card--clock { background: var(--pollen-tint); }
+/* Alarm ringing: a red ring round the card until Stop alarm (no flashing, so nothing to reduce for motion) */
+body[data-alarm="1"] .card--clock { box-shadow: 0 0 0 4px var(--error), var(--shadow-card); }
+.clock-wrap { display: flex; justify-content: center; }
+.clock {
+  appearance: none; display: block; max-width: 100%;
+  margin: 0; padding: 0 8px; border: 0; border-radius: var(--radius-field);
+  background: none; color: var(--navy); cursor: pointer;
+  font-family: var(--font); font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
+  /* Sized from the card's width (container units) so it never widens a 360px screen */
+  font-size: clamp(4.5rem, 22vw, 16rem);
+  font-size: min(16rem, 31cqi);
+}
+.clock[data-len="6"] { font-size: min(14rem, 26cqi); }
+.clock[data-len="7"] { font-size: min(12rem, 23cqi); }
+.clock[data-len="8"], .clock[data-len="9"] { font-size: min(10rem, 20cqi); }
+.clock:hover { background: rgb(35 44 61 / 0.04); }
+body[data-state="over"] .clock,
+body[data-state="done"] .clock { color: var(--error); }
+
+/* Direct edit */
+.edit { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.edit__label { font-weight: 700; }
+.edit__input {
+  width: 100%; min-height: 64px; padding: 8px 14px;
+  border: 2px solid var(--metal); border-radius: var(--radius-field);
+  background: var(--white); color: var(--navy);
+  font: 700 2.25rem/1.2 var(--font); font-variant-numeric: tabular-nums; text-align: center;
+}
+.edit__input[aria-invalid="true"] { border-color: var(--error); }
+.edit__row { display: flex; gap: 8px; }
+.edit__row > .btn { flex: 1; }
+
+/* Progress: green on metal-tint, decoration only (the time is in the text) */
+.progress-track { height: 8px; border-radius: var(--radius-pill); background: var(--metal-tint); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--green); transform-origin: left center; transform: scaleX(1); }
+body[data-state="warn"] .progress-track { background: #E8E3B5; }
+
+.status { text-align: center; font-weight: 700; color: var(--navy); }
+.status:empty { display: none; }
+body[data-state="over"] .status,
+body[data-state="done"] .status { color: var(--error); }
+
+/* ---------- Start / Pause and Reset ---------- */
+.actions-row { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.btn--start { min-width: 11rem; min-height: 56px; font-size: 1.125rem; }
+.round-btn {
+  appearance: none; flex: none;
+  width: 56px; height: 56px; padding: 0;
+  display: grid; place-items: center;
+  border: 2px solid var(--metal); border-radius: 50%;
+  background: var(--white); color: var(--navy); cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.round-btn:hover { border-color: var(--navy); }
+
+/* ---------- Add / remove chips: −5 −3 −2 | +2 +3 +5 ---------- */
+.adjust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+.adjust__group { display: flex; gap: 8px; }
+.chip {
+  appearance: none;
+  min-width: var(--tap); min-height: var(--tap); padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--metal); border-radius: var(--radius-pill);
+  background: var(--white); color: var(--navy);
+  font: 700 1rem/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.chip:hover { border-color: var(--navy); }
+.chip[aria-disabled="true"] { background: transparent; border-color: var(--metal-tint); color: var(--ink-soft); cursor: not-allowed; }
+.chip--preset { min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--blue); }
+.chip--preset:hover { border-color: var(--blue); background: var(--blue-tint); }
+/* Phones: −5 −3 −2 +2 +3 +5 on one line (6 × 48px + 8px gaps = 328px, a 360px screen's column) */
+@media (max-width: 26rem) {
+  .adjust { column-gap: 8px; }
+}
+
+/* ---------- Presets and Copy link (idle only) ---------- */
+.presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.share { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 28rem; }
+.share .btn--link { padding: 0 4px; gap: 6px; font-size: 0.9375rem; }
+.share .icon { width: 1.125rem; height: 1.125rem; }
+.share .hint:empty { display: none; }
+.share .hint { text-align: center; }
+.link-box { width: 100%; }
+.link-out {
+  width: 100%; min-height: var(--tap); padding: 8px 12px;
+  border: 2px solid var(--metal); border-radius: var(--radius-field);
+  background: var(--white); color: var(--navy); font: 600 0.9375rem/1.3 var(--font);
+}
+
+/* ---------- Sound check dialog ---------- */
+.dialog--check { border-top: 4px solid var(--navy); width: min(28rem, calc(100vw - 32px)); }
+.dialog--check h2 { margin-bottom: 8px; }
+.dialog--check h2 .icon { color: var(--blue); }
+.sd-view { display: flex; flex-direction: column; gap: 14px; }
+.sd-note {
+  margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius-field);
+  background: var(--green-tint); font-weight: 700;
+}
+#sd-msg { margin-bottom: 12px; }
+.sd-question { font-weight: 700; font-size: 1.0625rem; }
+.sd-answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-answers > .btn { flex: 1 1 10rem; }
+.steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.steps li::marker { font-weight: 700; color: var(--blue); }
+.sd-status {
+  margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 4px; font-size: 0.9375rem;
+}
+.sd-status > div { display: flex; justify-content: space-between; gap: 12px; }
+.sd-status dt { color: var(--ink-soft); }
+.sd-status dd { margin: 0; font-weight: 700; }
+.dialog--check .dialog__actions { margin-top: 16px; }
+
+/* ---------- Full screen: title, clock, progress and Start/Pause only ---------- */
+.stage:fullscreen {
+  justify-content: center; gap: 2vh;
+  padding: 4vh 4vw; background: var(--paper); overflow: auto;
+}
+.stage:fullscreen .stage__title { font-size: clamp(1.5rem, 4vw, 3rem); }
+.stage:fullscreen .card--clock { padding: 3vh 3vw; }
+.stage:fullscreen .clock { font-size: min(31cqi, 40vh); }
+.stage:fullscreen .clock[data-len="6"] { font-size: min(26cqi, 36vh); }
+.stage:fullscreen .clock[data-len="7"] { font-size: min(23cqi, 32vh); }
+.stage:fullscreen .clock[data-len="8"], .stage:fullscreen .clock[data-len="9"] { font-size: min(20cqi, 28vh); }
+.stage:fullscreen .progress-track { height: 1.4vh; min-height: 8px; }
+.stage:fullscreen .status { font-size: clamp(1rem, 2.4vw, 1.75rem); }
+.stage:fullscreen .btn--reset { display: none; }
